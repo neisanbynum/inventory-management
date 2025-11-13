@@ -1,29 +1,21 @@
-import { SessionExpiration, SessionSchema } from '$lib/schema/auth';
-import { CollectionModel, type DBModelProperties } from '@neisanworks/neisandb';
-import z from 'zod/v4';
+import { type Data, Model } from "@neisanworks/neisandb";
+import { SessionExpiration, SessionSchema } from "$lib/schema/auth";
 
-export class SessionModel
-	extends CollectionModel<SessionSchema>
-	implements DBModelProperties<SessionSchema>
-{
-	id: number;
-	userID: number;
-	client: string;
-	expiresIn: Date;
+export class SessionModel extends Model<SessionSchema> {
+	userID!: number;
+	client!: string;
+	expiresAt!: Date;
 
-	constructor(data: z.core.output<SessionSchema>, id: number) {
-		super(SessionSchema);
-		this.id = id;
-		this.userID = data.userID;
-		this.client = data.client;
-		this.expiresIn = data.expiresIn;
+	constructor(data: Data, id: number) {
+		super(SessionSchema, id);
+		this.hydrate(data);
 	}
 
 	get expired(): boolean {
-		return this.expiresIn > new Date();
+		return Date.now() > this.expiresAt.getTime();
 	}
 
 	refresh(): void {
-		this.expiresIn = SessionExpiration();
+		this.expiresAt = SessionExpiration();
 	}
 }

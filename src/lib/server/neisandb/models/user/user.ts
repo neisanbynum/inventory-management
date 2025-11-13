@@ -1,24 +1,16 @@
-import { compare } from 'bcrypt';
-import z from 'zod/v4';
-import { UserSchema } from '$lib/schema/user';
-import { CollectionModel, type DBModelProperties } from '@neisanworks/neisandb';
-import { PASSWORD_PEPPER } from '$env/static/private';
+import { type Data, Model } from "@neisanworks/neisandb";
+import { compare } from "bcrypt";
+import { PASSWORD_PEPPER } from "$env/static/private";
+import { UserSchema } from "$lib/schema/user";
 
-export class UserModel
-	extends CollectionModel<UserSchema>
-	implements DBModelProperties<UserSchema>
-{
-	id: number;
-	email: string;
-	password: string;
-	attempts: number;
+export class UserModel extends Model<UserSchema> {
+	email!: string;
+	password!: string;
+	attempts: number = 0;
 
-	constructor(data: z.core.output<UserSchema>, id: number) {
-		super(UserSchema);
-		this.id = id;
-		this.email = data.email;
-		this.password = data.password;
-		this.attempts = data.attempts;
+	constructor(data: Data, id: number) {
+		super(UserSchema, id);
+		this.hydrate(data);
 	}
 
 	get locked(): boolean {

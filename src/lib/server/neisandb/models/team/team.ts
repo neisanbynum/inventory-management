@@ -1,19 +1,12 @@
-import { TeamSchema } from '$lib/schema/team';
-import { CollectionModel, type DBModelProperties } from '@neisanworks/neisandb';
-import z from 'zod/v4';
+import { type Data, Model } from "@neisanworks/neisandb";
+import { TeamSchema } from "$lib/schema/team";
 
-export class TeamModel
-	extends CollectionModel<TeamSchema>
-	implements DBModelProperties<TeamSchema>
-{
-	id: number;
-	identifier: string;
-	name: string;
+export class TeamModel extends Model<TeamSchema> {
+	identifier!: string;
+	name!: string;
 
-	constructor(data: z.core.output<TeamSchema>, id: number) {
-		super(TeamSchema);
-		this.id = id;
-		this.identifier = data.identifier;
-		this.name = data.name;
+	constructor(data: Data, id: number) {
+		super(TeamSchema, id);
+		this.hydrate(data);
 	}
 }
